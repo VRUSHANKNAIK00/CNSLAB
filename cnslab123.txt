@@ -1,0 +1,409 @@
+PASSWORD STRENGTH VALIDATION - 2
+
+import java.util.Scanner;
+public class PasswordValidator {
+   public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Enter the password:");
+        String password = sc.nextLine();
+        isValidPassword(password);
+        sc.close();
+    }
+    private static void isValidPassword(String password) {
+        if (password.length() < 8) {
+            System.out.println("Invalid password: length should be at least 8 characters.");
+            return;
+        }
+        if (password.matches("[0-9]+") ||
+            password.matches("[a-zA-Z]+") ||
+            password.matches("[^a-zA-Z0-9]+")) {
+            System.out.println(
+                "Weak password: contains only numbers or alphabets or special characters."
+            );
+            return;
+        }
+        if (password.matches(".*[0-9].*") &&
+            password.matches(".*[a-zA-Z].*") &&
+            password.matches(".*[^a-zA-Z0-9].*")) {
+            System.out.println(
+                "Strong password: contains numbers, alphabets and special characters."
+            );
+            return;
+        }
+        System.out.println(
+            "Moderate password: contains a combination of any two categories."
+        );
+    }
+}
+
+
+
+
+
+
+
+
+
+
+TRANSPORT PROTOCOL -3
+
+import java.io.*;
+import java.net.*;
+public class JpEchoServer {
+    private final static int PORT = 8083;
+    public static void main(String[] args) throws IOException {
+        ServerSocket serverSocket = new ServerSocket(PORT);
+        System.out.println("Listening on port " + PORT);
+        while (true) {
+            try (Socket socket = serverSocket.accept()) {
+                System.out.println("Connection accepted");
+                BufferedReader in = new BufferedReader(
+                        new InputStreamReader(socket.getInputStream()));
+                PrintWriter out = new PrintWriter(
+                        socket.getOutputStream(), true);
+                String line;
+                while ((line = in.readLine()) != null) {
+                    // print exactly like lab
+                    System.out.println("Server received : " + line + " , sending to client");
+                    // echo back to client
+                    out.println(line);
+                }
+            } catch (IOException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
+}
+
+
+
+
+import java.io.*;
+import java.net.*;
+public class JpEchoClient {
+    private final static String HOSTNAME = "localhost";
+    private final static int PORT = 8083;
+    public static void main(String[] args) {
+        try (Socket clientSocket = new Socket(HOSTNAME, PORT)) {
+            BufferedReader in = new BufferedReader(
+                    new InputStreamReader(clientSocket.getInputStream()));
+            PrintWriter out = new PrintWriter(
+                    clientSocket.getOutputStream(), true);
+            System.out.println("Connected to local host on port " + PORT);
+            System.out.println("Sending to server:");
+            System.out.println("hello");
+            System.out.println("bye");
+            out.println("hello");
+            out.println("bye");
+            clientSocket.shutdownOutput();
+            String line;
+            if ((line = in.readLine()) != null) {
+                System.out.println("Client received : " + line);
+            }
+            if ((line = in.readLine()) != null) {
+                System.out.println("Client received : " + line + ".");
+            }
+        } catch (IOException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DIFFIE – HELLMAN KEY EXCHANGE – 4
+
+import java.util.Scanner;
+import java.math.BigInteger;
+public class JpDiffieHellman {
+    public static void main(String[] args) {
+        Scanner s = new Scanner(System.in);
+        System.out.println("Enter the value of P ( a prime number):");
+        BigInteger p = new BigInteger(s.nextLine().trim());
+        System.out.println("Enter the value of g:");
+        BigInteger g = new BigInteger(s.nextLine().trim());
+        System.out.println("Enter the private key a:");
+        BigInteger a = new BigInteger(s.nextLine().trim());
+        System.out.println("Enter the private key b:");
+        BigInteger b = new BigInteger(s.nextLine().trim());
+        BigInteger publicKeyA = g.modPow(a, p); // A = g^a mod p
+        BigInteger publicKeyB = g.modPow(b, p); // B = g^b mod p
+        BigInteger sharedKeyA = publicKeyB.modPow(a, p); // B^a mod p
+        BigInteger sharedKeyB = publicKeyA.modPow(b, p); // A^b mod p
+        System.out.println("Public Key A : " + publicKeyA);
+        System.out.println("Public Key B : " + publicKeyB);
+        System.out.println("Shared Key calculated by A : " + sharedKeyA);
+        System.out.println("Shared Key calculated by B : " + sharedKeyB);
+        s.close();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+LEAKY BUCKET ALGORITHM – 5
+
+import java.util.Scanner;
+public class leakybucket {
+    public static void main(String[] args) {
+        int c = 0, s, rem = 0, n, i, j, rate;
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("\n Enter no of packets : ");
+        n = scanner.nextInt();
+        int size[] = new int[n];
+        System.out.println("\n Enter sizes : ");
+        for (j = 0; j < n; j++) {
+            size[j] = scanner.nextInt();
+        }
+        System.out.println("\n Enter size of bucket : ");
+        s = scanner.nextInt();
+        System.out.println("\n Enter output rate : ");
+        rate = scanner.nextInt();
+        for (i = 0; i < n; i++) {
+            System.out.println("\n TIME " + c);
+            if (size[i] > s) {
+                System.out.println("\n Packet dropped at time " + c + "\n");
+            } else if ((size[i] + rem) > s) {
+                System.out.println("\n Packet dropped at time " + c + "\n");
+            } else {
+                rem = rem + size[i];
+            }
+            if (rem < rate) {
+                System.out.println("\n Bytes transmitted " + rem + "\n");
+                rem = 0;
+            } else {
+                System.out.println("\n Bytes transmitted " + rate + "\n");
+                rem = rem - rate;
+            }
+            if (rem >= 0) {
+                System.out.println("\n Bytes still to be transmitted " + rem + "\n");
+            }
+            c++;
+        }
+        while (rem != 0) {
+            System.out.println("\n TIME " + c);
+            if (rem < rate) {
+                System.out.println("\n Bytes transmitted : " + rem + "\n");
+                rem = 0;
+            } else {
+                System.out.println("\n Bytes transmitted : " + rate + "\n");
+                rem = rem - rate;
+                System.out.println("\n Bytes still to be transmitted : " + rem + "\n");
+            }
+            c++;
+        }
+        scanner.close();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CRC – 6
+
+import java.util.Scanner;
+import java.util.Scanner;
+public class CRC {
+    private static String divide(String dividend, String divisor) {
+        char[] dvd = dividend.toCharArray();
+        char[] dvs = divisor.toCharArray();
+        int n = dvd.length;
+        int m = dvs.length;
+        for (int i = 0; i <= n - m; i++) {
+            if (dvd[i] == '1') {
+                for (int j = 0; j < m; j++) {
+                    // XOR operation
+                    dvd[i + j] = (dvd[i + j] == dvs[j]) ? '0' : '1';
+                }
+            }
+        }
+        if (m - 1 <= 0) return "";
+        return new String(dvd, n - (m - 1), m - 1);
+    }
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Case-1 Without error");
+        System.out.print("Enter the message polynomial bit pattern: ");
+        String msg = sc.next(); 
+        System.out.print("Enter the generator polynomial bit pattern: ");
+        String gen = sc.next(); 
+        int zeros = gen.length() - 1;
+        StringBuilder appended = new StringBuilder(msg);
+        for (int i = 0; i < zeros; i++) appended.append('0');
+        System.out.println("The message polynomial when appended with zeros is: " + appended.toString());
+        String checksum = divide(appended.toString(), gen);
+        System.out.println("The checksum calculated is: " + checksum);
+        String polynomialWithChecksum = msg + checksum;
+        System.out.println("The polynomial with checksum is: " + polynomialWithChecksum);
+        System.out.print("Enter the received polynomial bit pattern: ");
+        String received = sc.next();                  
+        String receivedAppendedWithCRC = received + checksum;
+        System.out.println("Message appended with CRC : " + receivedAppendedWithCRC);
+        String rem1 = divide(receivedAppendedWithCRC, gen);
+        System.out.println("The checksum calculated is: " + rem1);
+        if (rem1.indexOf('1') == -1) {
+            System.out.println("Received message is not erroneous");
+        } else {
+            System.out.println("Received message is erroneous");
+        }
+        System.out.println(); 
+        System.out.println("Case -2 with Error");
+        System.out.print("Enter the message polynomial bit pattern: ");
+        msg = sc.next();                
+        System.out.print("Enter the generator polynomial bit pattern: ");
+        gen = sc.next();                
+        appended = new StringBuilder(msg);
+        zeros = gen.length() - 1;
+        for (int i = 0; i < zeros; i++) appended.append('0');
+        System.out.println("The message polynomial when appended with zeros is: " + appended.toString());
+
+        checksum = divide(appended.toString(), gen);
+        System.out.println("The checksum calculated is: " + checksum);
+        polynomialWithChecksum = msg + checksum;
+        System.out.println("The polynomial with checksum is: " + polynomialWithChecksum);
+        System.out.print("Enter the received polynomial bit pattern: ");
+        received = sc.next();           // for case 2: 111011 (error introduced)
+        receivedAppendedWithCRC = received + checksum;
+        System.out.println("Message appended with CRC: " + receivedAppendedWithCRC);
+        rem1 = divide(receivedAppendedWithCRC, gen);
+        System.out.println("The checksum calculated is: " + rem1);
+        if (rem1.indexOf('1') == -1) {
+            System.out.println("Received message is not erroneous");
+        } else {
+            System.out.println("Received message is erroneous");
+        }
+        sc.close();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+SYMMETRIC ALGORITHM – 7
+
+import java.util.Scanner;
+public class C {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter text to be encrypted: ");
+        String plaintext = sc.nextLine();
+        System.out.print("Enter shift value: ");
+        int shift = sc.nextInt();
+        String encryptedText = encrypt(plaintext, shift);
+        System.out.println("Encrypted text: " + encryptedText);
+        String decryptedText = decrypt(encryptedText, shift);
+        System.out.println("Decrypted text: " + decryptedText);
+        sc.close();
+    }
+    public static String encrypt(String plaintext, int shift) {
+        StringBuilder encryptedText = new StringBuilder();
+        for (char character : plaintext.toCharArray()) {
+            if (Character.isLetter(character)) {
+                char base = Character.isUpperCase(character) ? 'A' : 'a';
+                char shiftedChar = (char) ((character - base + shift) % 26 + base);
+                encryptedText.append(shiftedChar);
+            } else {
+                encryptedText.append(character);
+            }
+        }
+        return encryptedText.toString();
+    }
+    public static String decrypt(String ciphertext, int shift) {
+        return encrypt(ciphertext, 26 - shift);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+ASSYMMETRIC CIPHER – 8
+
+import java.math.BigInteger;
+import java.util.Scanner;
+public class RSAAlgorithm {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Enter prime no p:");
+        BigInteger p = sc.nextBigInteger();
+        System.out.println("Enter prime no q:");
+        BigInteger q = sc.nextBigInteger();
+        BigInteger n = p.multiply(q);
+        BigInteger phi = (p.subtract(BigInteger.ONE))
+                .multiply(q.subtract(BigInteger.ONE));
+        System.out.println("phi is " + phi);
+        System.out.println("Enter public exponent e (1 < e < phi(n)):");
+        BigInteger e = sc.nextBigInteger();
+        if (e.compareTo(BigInteger.ONE) <= 0 ||
+                e.compareTo(phi) >= 0 ||
+                !e.gcd(phi).equals(BigInteger.ONE)) {
+            System.out.println("Invalid value of e");
+            return;
+        }	
+        BigInteger d = e.modInverse(phi);
+        System.out.println("Enter message M (0 <= M < n):");
+        BigInteger M = sc.nextBigInteger();
+        if (M.compareTo(BigInteger.ZERO) < 0 ||
+                M.compareTo(n) >= 0) {
+            System.out.println("Invalid value of M");
+            return;
+        }
+        BigInteger C = M.modPow(e, n);
+        System.out.println("Private key d: " + d);
+        System.out.println("Cipher Text c: " + C);
+        System.out.println("Message M after decryption: " + C.modPow(d, n));
+    }
+}
